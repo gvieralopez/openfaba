@@ -536,7 +536,7 @@ wheels = [
 
 [[package]]
 name = "openfaba"
-version = "0.3.2b0"
+version = "0.3.2"
 source = { editable = "." }
 default-groups = ["dev", "scripts"]
 dependencies = [
