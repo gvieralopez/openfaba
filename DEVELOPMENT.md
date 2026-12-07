@@ -279,6 +279,30 @@ In `release.yml`, add `SETUP_ENV` next to `RELEASE_SSH_KEY` under `secrets:`.
 
 Commands run with `bash -eo pipefail`, on Windows runners too, and stop at the first failure.
 
+### Updating the Figures Lists
+
+```bash
+make figures
+```
+
+Updates the lists in `data/` from the community registry and the MyFaba stores. It takes about six
+minutes, since it waits 10 seconds between store pages. Rows and links are never removed, and
+nothing is written if a source fails or a store lists far fewer products than before (if that is
+right, pass `FIGURES_ARGS=--allow-shrink`).
+
+Products are linked to figure IDs by SKU, or by name when only one figure of that market has it.
+Downloads are never linked. Similar names are only printed as suggestions. To confirm one, write
+the figure ID in the row of the product and run the update again: it merges both rows and keeps the
+link from then on. For a product with several figure IDs, such as a pack of two discs, write its SKU
+in the row of each figure instead.
+
+To confirm that an ID in `unverified.csv` is a physical product, write its `type`, e.g. `Figure`:
+the next update moves it to `figures.csv`.
+
+The update also prints the store pages that are not in any list, such as accessories. Each one is
+printed only once; look there for new kinds of products, and add their category to `STORES` in
+`scripts/update_figures.py`.
+
 ### Cleaning Up
 
 ```bash
