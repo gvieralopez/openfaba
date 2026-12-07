@@ -294,7 +294,7 @@ def report(before: list[Figure], after: list[Figure]) -> None:
     for product, tag in suggest_links(after):
         print(f"Maybe {product.sku} '{product.name}' is {tag.figure_id} '{tag.name}'")
     for name in COLUMNS:
-        rows = [sum(_file_name(f) == name for f in figures) for figures in (before, after)]
+        rows = [sum(file_name(f) == name for f in figures) for figures in (before, after)]
         print(f"{name}: {rows[0]} rows before, {rows[1]} now")
 
 
@@ -409,11 +409,11 @@ def write_figures(folder: Path, figures: list[Figure]) -> None:
         buffer = io.StringIO()
         writer = csv.DictWriter(buffer, columns, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
-        writer.writerows(asdict(f) for f in figures if _file_name(f) == name)
+        writer.writerows(asdict(f) for f in figures if file_name(f) == name)
         (folder / name).write_text(buffer.getvalue(), encoding="utf-8", newline="\n")
 
 
-def _file_name(figure: Figure) -> str:
+def file_name(figure: Figure) -> str:
     if figure.type == "Digital":
         return "digital.csv"
     if figure.type == "Game":

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FABA catalog</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f3f5f8; --card: #fff; --ink: #1d2433; --soft: #5b6578; --line: #d9dee7;
+    --red: #c8201f; --on-red: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #141821; --card: #1f2531; --ink: #eef1f6; --soft: #a7b0c0; --line: #343c4c;
+      --red: #f0605c; --on-red: #1b0b0b;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.45 ui-rounded, "SF Pro Rounded", Nunito, Ubuntu, system-ui, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  header, main { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+  .top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 24px 0 16px; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+  #search { flex: 1 1 280px; min-width: 0; padding: 12px 18px; background: var(--card);
+    border: 2px solid var(--line); border-radius: 999px; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 2px solid var(--line); }
+  .tabs button { flex: none; padding: 10px 14px; background: none; border: 0; cursor: pointer;
+    border-bottom: 4px solid transparent; color: var(--soft); outline-offset: -3px; }
+  .tabs [aria-pressed="true"] { border-color: var(--red); color: var(--ink); font-weight: 700; }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 16px 0; }
+  .filters label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
+  select { padding: 8px 10px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; font-size: 15px; color: var(--ink); max-width: 100%; }
+  .plain { padding: 8px 14px; background: none; border: 1px solid var(--line); border-radius: 10px;
+    cursor: pointer; font-size: 15px; }
+  .status { margin: 0 0 12px; color: var(--soft); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px;
+    margin: 0; padding: 0 0 48px; list-style: none; }
+  .grid li { display: flex; content-visibility: auto; contain-intrinsic-size: auto 320px; }
+  .card { display: flex; flex-direction: column; width: 100%; padding: 0; overflow: hidden;
+    text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    cursor: pointer; outline-offset: -3px; }
+  .card:hover { border-color: var(--red); }
+  .picture { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1;
+    background: #fff; color: #667085; font-size: 14px; }
+  .picture img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px);
+    object-fit: contain; }
+  .flags { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
+  .flags svg, .flags span { display: block; height: 18px; border-radius: 4px;
+    box-shadow: 0 0 0 1px rgb(29 36 51 / .25); }
+  .flags svg { width: 27px; }
+  .flags span { padding: 0 5px; background: #fff; color: #1d2433; font-size: 11px; font-weight: 700;
+    line-height: 18px; }
+  .sold-out { position: absolute; top: 10px; left: 10px; padding: 2px 8px; border-radius: 6px;
+    background: #1d2433; color: #fff; font-size: 12px; font-weight: 700; }
+  .text { display: grid; gap: 4px; padding: 12px; align-content: start; overflow-wrap: anywhere; }
+  .name { font-weight: 700; line-height: 1.25; }
+  .small { font-size: 13px; color: var(--soft); }
+  .id { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--red); }
+  dialog { width: min(760px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0;
+    color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+  dialog::backdrop { background: rgb(10 14 22 / .6); }
+  .detail { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .detail .picture { height: 100%; min-height: 260px; max-height: 480px; aspect-ratio: auto; }
+  .info { padding: 24px; min-width: 0; overflow-wrap: anywhere; }
+  .info h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0 0 16px; }
+  dt { color: var(--soft); }
+  dd { margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .links a { padding: 8px 14px; background: var(--red); color: var(--on-red); border-radius: 10px;
+    text-decoration: none; font-weight: 700; }
+  .links .plain { margin-left: auto; }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filters select { width: 100%; }
+    .detail { grid-template-columns: minmax(0, 1fr); }
+    .detail .picture { height: 240px; min-height: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>FABA catalog</h1>
+    <input id="search" type="search" aria-label="Search" placeholder="Search by name, ID, SKU or author">
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Lists"></nav>
+  <form class="filters" id="filters">
+    <label>Language <select name="language"></select></label>
+    <label>Type <select name="type"></select></label>
+    <label>Content <select name="content"></select></label>
+    <label>Child's age <select name="age"></select></label>
+    <label>In stores <select name="sold">
+      <option value="">Any</option><option value="yes">Sold now</option><option value="no">Sold out</option>
+    </select></label>
+    <label>Sort by <select name="sort">
+      <option value="name">Name</option><option value="figure_id">Figure ID</option>
+    </select></label>
+    <button class="plain" type="reset">Clear filters</button>
+  </form>
+</header>
+<main>
+  <p class="status" id="status" role="status"></p>
+  <ul class="grid" id="grid"></ul>
+</main>
+<dialog id="dialog" aria-labelledby="detail-name"></dialog>
+<script type="application/json" id="data">__CATALOG_DATA__</script>
+<script>
+  const LISTS = { figures: "Figures", games: "Games", digital: "Downloads", unverified: "Unverified IDs" };
+  const NOTES = {
+    games: "The stores say that games only work with FABA+.",
+    digital: "Audio sold as a download. It has no figure of its own.",
+    unverified: "IDs of the community registry for which no physical product is known.",
+  };
+  const LINK_SOURCES = {
+    registry: "ID and SKU given by the community registry",
+    reviewed: "ID and SKU matched by hand",
+    name: "ID and SKU matched by name, not checked",
+  };
+  const STORES = { it: "Italy", es: "Spain", fr: "France" };
+  const OLDEST_AGE = 10;
+  const FLAGS = {
+    Italian: '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#008c45" d="M0 0h10v20H0z"/><path fill="#cd212a" d="M20 0h10v20H20z"/>',
+    French: '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#002654" d="M0 0h10v20H0z"/><path fill="#ce1126" d="M20 0h10v20H20z"/>',
+    Spanish: '<path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/>',
+    Dutch: '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#ae1c28" d="M0 0h30v6.7H0z"/><path fill="#21468b" d="M0 13.3h30V20H0z"/>',
+    Catalan: '<path fill="#fcdd09" d="M0 0h30v20H0z"/><path stroke="#da121a" stroke-width="2.22" d="M0 3.33h30M0 7.78h30M0 12.22h30M0 16.67h30"/>',
+    Basque: '<path fill="#d52b1e" d="M0 0h30v20H0z"/><path stroke="#009b48" stroke-width="3" d="m0 0 30 20m0-20L0 20"/><path stroke="#fff" stroke-width="3" d="M15 0v20M0 10h30"/>',
+    English: '<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 30 20m0-20L0 20"/><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20m0-20L0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/>',
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const filters = $("filters");
+  const normalize = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const languages = (item) => (item.language || "Not specified").split("/");
+  const items = JSON.parse($("data").textContent).map((item) => ({
+    ...item,
+    text: normalize([item.name, item.community_name, item.figure_id, item.sku, item.author].join(" ")),
+  }));
+  let list = "figures";
+
+  function element(tag, className, ...children) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...children.filter(Boolean));
+    return node;
+  }
+
+  function picture(item) {
+    if (!item.image) return element("span", "picture", "No picture");
+    const image = element("img");
+    Object.assign(image, { src: item.image, alt: "", loading: "lazy" });
+    return element("span", "picture", image);
+  }
+
+  function flags(item) {
+    const known = languages(item).filter((language) => language in FLAGS || language === "Latam");
+    if (!known.length) return null;
+    const badges = element("span", "flags");
+    badges.innerHTML = known.map((language) => language in FLAGS
+      ? `<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${FLAGS[language]}</svg>`
+      : "<span>LATAM</span>").join("");
+    badges.title = item.language;
+    badges.setAttribute("role", "img");
+    badges.setAttribute("aria-label", item.language);
+    return badges;
+  }
+
+  function cardPicture(item) {
+    const node = picture(item);
+    const soldOut = !item.stores && item.list !== "unverified";
+    node.append(...[soldOut && element("span", "sold-out", "Sold out"), flags(item)].filter(Boolean));
+    return node;
+  }
+
+  function suitsAge(item, age) {
+    const [from, to] = (item.age_range || "").match(/\d+/g)?.map(Number) ?? [];
+    return from !== undefined && from <= age && age <= (to ?? Infinity);
+  }
+
+  function matches(item, chosen, words) {
+    return words.every((word) => item.text.includes(word))
+      && (!chosen.language || languages(item).includes(chosen.language))
+      && (!chosen.type || item.type === chosen.type)
+      && (!chosen.content || item.content === chosen.content)
+      && (!chosen.age || suitsAge(item, Number(chosen.age)))
+      && (!chosen.sold || (chosen.sold === "yes") === Boolean(item.stores));
+  }
+
+  function compare(a, b, key) {
+    if (key === "figure_id" && a.figure_id !== b.figure_id) {
+      return (a.figure_id || "~") < (b.figure_id || "~") ? -1 : 1;
+    }
+    return (a.name || "").localeCompare(b.name || "", undefined, { numeric: true, ignorePunctuation: true });
+  }
+
+  function card(item) {
+    const button = element("button", "card", cardPicture(item), element("span", "text",
+      element("span", "name", item.name || "Unknown name"),
+      item.type && element("span", "small", item.type),
+      item.figure_id && element("span", "id", `ID ${item.figure_id}`)));
+    button.type = "button";
+    button.addEventListener("click", () => showDetail(item));
+    return element("li", "", button);
+  }
+
+  function showDetail(item) {
+    const stores = (item.stores || "").split(",").filter(Boolean);
+    const rows = {
+      "Figure ID": item.figure_id,
+      "NFC tag data": item.figure_id && `02190530${item.figure_id}00`,
+      SKU: item.sku,
+      "ID match": LINK_SOURCES[item.link_source],
+      "Also known as": item.community_name !== item.name && item.community_name,
+      Type: item.type,
+      Language: item.language,
+      Content: item.content,
+      Age: item.age_range && `${item.age_range} years`,
+      Duration: item.duration_minutes && `About ${item.duration_minutes} minutes`,
+      Tracks: item.track_count,
+      Author: item.author,
+      "Sold now in": stores.map((store) => STORES[store]).join(", ") || "None of the stores we check",
+    };
+    const details = element("dl");
+    for (const [label, value] of Object.entries(rows)) {
+      if (value) details.append(element("dt", "", label), element("dd", "", value));
+    }
+    const links = element("div", "links");
+    for (const [store, country] of Object.entries(STORES)) {
+      const url = item[`url_${store}`];
+      if (!url?.startsWith("https://")) continue;
+      const archived = url.startsWith("https://web.archive.org/");
+      const sold = stores.includes(store);
+      const link = element("a", "", archived ? "Archived page" : sold ? `Store: ${country}` : `Old link: ${country}`);
+      Object.assign(link, { href: url, target: "_blank", rel: "noopener noreferrer" });
+      links.append(link);
+    }
+    const close = element("button", "plain", "Close");
+    close.type = "button";
+    close.addEventListener("click", () => $("dialog").close());
+    links.append(close);
+    const title = element("h2", "", item.name || "Unknown name");
+    title.id = "detail-name";
+    $("dialog").replaceChildren(
+      element("div", "detail", picture(item), element("div", "info", title, details, links)));
+    $("dialog").showModal();
+  }
+
+  function fillSelect(name, values) {
+    const select = filters.elements[name];
+    select.replaceChildren(new Option("Any", ""), ...values);
+    select.parentElement.hidden = values.length < 2;
+  }
+
+  function options(values) {
+    return [...new Set(values.filter(Boolean))].sort().map((value) => new Option(value, value));
+  }
+
+  function chooseList(name) {
+    list = name;
+    const shown = items.filter((item) => item.list === list);
+    fillSelect("language", options(shown.flatMap(languages)));
+    fillSelect("type", options(shown.map((item) => item.type)));
+    fillSelect("content", options(shown.map((item) => item.content)));
+    fillSelect("age", shown.some((item) => item.age_range)
+      ? Array.from({ length: OLDEST_AGE + 1 }, (_, age) => new Option(age ? String(age) : "Under 1", age))
+      : []);
+    filters.elements.sold.value = "";
+    filters.elements.sold.parentElement.hidden = list === "unverified";
+    update();
+  }
+
+  function update() {
+    const chosen = Object.fromEntries(new FormData(filters));
+    const words = normalize($("search").value).split(/\s+/).filter(Boolean);
+    const found = items.filter((item) => item.list === list && matches(item, chosen, words));
+    found.sort((a, b) => compare(a, b, chosen.sort));
+    $("grid").replaceChildren(...found.map(card));
+    const count = found.length === 1 ? "1 result." : `${found.length} results.`;
+    const hint = found.length ? "" : "Try another word, list or filter.";
+    $("status").textContent = [count, hint, NOTES[list]].filter(Boolean).join(" ");
+    $("tabs").replaceChildren(...Object.entries(LISTS).map(([name, label]) => {
+      const total = items.filter((item) => item.list === name && words.every((word) => item.text.includes(word)));
+      const tab = element("button", "", `${label} (${total.length})`);
+      tab.type = "button";
+      tab.setAttribute("aria-pressed", String(name === list));
+      tab.addEventListener("click", () => {
+        chooseList(name);
+        $("tabs").querySelector('[aria-pressed="true"]').focus();
+      });
+      return tab;
+    }));
+  }
+
+  $("search").addEventListener("input", update);
+  filters.addEventListener("change", update);
+  filters.addEventListener("submit", (event) => event.preventDefault());
+  filters.addEventListener("reset", () => setTimeout(update));
+  $("dialog").addEventListener("click", (event) => {
+    if (event.target === $("dialog")) $("dialog").close();
+  });
+  chooseList(list);
+</script>
+</body>
+</html>

@@ -221,3 +221,6 @@ __marimo__/
 
 # Store pages that `make figures` has already reported
 scripts/.seen_pages.txt
+
+# Page and pictures made by `make catalog`
+/catalog/

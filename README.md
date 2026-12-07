@@ -144,6 +144,8 @@ age range and store links, including those no longer sold. GitHub shows it as a 
 [IDs that we could not verify](data/unverified.csv) have their own lists. Columns and sources are
 described in [data/README.md](data/README.md).
 
+To browse everything with pictures, clone this repository and run `make catalog`.
+
 The figure IDs come from the registry kept by
 [wansors and contributors](https://github.com/wansors/myfaba-hacks/blob/main/TAGS.md).
 

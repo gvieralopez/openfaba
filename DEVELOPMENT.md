@@ -303,6 +303,16 @@ The update also prints the store pages that are not in any list, such as accesso
 printed only once; look there for new kinds of products, and add their category to `STORES` in
 `scripts/update_figures.py`.
 
+### Browsing the Figures Lists
+
+```bash
+make catalog
+```
+
+Makes `catalog/index.html`, a page to search and filter all the lists with their pictures. It works
+offline. The pictures are downloaded only the first time; run it again after `make figures`. The
+`catalog/` folder is not committed, since the pictures belong to their owners.
+
 ### Cleaning Up
 
 ```bash

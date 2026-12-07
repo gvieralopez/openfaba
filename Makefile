@@ -1,6 +1,6 @@
 # Makefile for QA checks (lint, format, type-check, tests) and tasks (build, clean, run)
 
-.PHONY: qa lint format typecheck test clean run build repo worktree figures
+.PHONY: qa lint format typecheck test clean run build repo worktree figures catalog
 
 # Default target
 qa: lint format typecheck test
@@ -37,6 +37,9 @@ worktree:
 
 figures:
 	uv run python scripts/update_figures.py $(FIGURES_ARGS)
+
+catalog:
+	uv run python scripts/build_catalog.py
 
 	
 build: clean 
