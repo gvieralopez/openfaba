@@ -21,7 +21,7 @@
 [![Docs](https://readthedocs.org/projects/openfaba/badge/?version=latest)](https://openfaba.readthedocs.io)
 -->
 
-[Quick start](#quick-start) · [Usage](#usage) · [Roadmap](#roadmap) · [Resources](#resources) · [Development](#development)
+[Quick start](#quick-start) · [Usage](#usage) · [Find a figure](#find-a-figure) · [Roadmap](#roadmap) · [Resources](#resources) · [Development](#development)
 
 </div>
 
@@ -135,16 +135,25 @@ Convert a directory tree of MP3 files into a FABA-compatible MKI library. Subfol
 openfaba obfuscate --mp3-library /home/user/mp3_library --faba-library /mnt/faba/MKI01
 ```
 
+## Find a figure
+
+[`data/figures.csv`](data/figures.csv) lists the known FABA figures with their ID, name, language,
+age range and store links, including those no longer sold. GitHub shows it as a searchable table.
+
+[Games](data/games.csv), [downloads](data/digital.csv) and
+[IDs that we could not verify](data/unverified.csv) have their own lists. Columns and sources are
+described in [data/README.md](data/README.md).
+
+To browse everything with pictures, clone this repository and run `make catalog`.
+
+The figure IDs come from the registry kept by
+[wansors and contributors](https://github.com/wansors/myfaba-hacks/blob/main/TAGS.md).
+
 ## Roadmap
 
-- **Add a CSV with figure metadata** — provide a machine-readable `figures.csv` that lists
-	each figure ID, name, language, source URL and other metadata for either users and tools 
-	reference.
 - **Add a `details` command** — add a `openfaba details <figure-id>` command
 	that looks up and prints human-friendly metadata from the CSV (name, tracks,
 	language, notes, and source link).
-- **Auto-update script (scraper)** — include a script that can periodically fetch
-	metadata from MyFaba and update `figures.csv`; documented in `DEVELOPMENT.md`.
 - **Multi-device support (FABA+)** — plan and expose an abstraction layer so the
 	obfuscation/deobfuscation pipeline can target multiple FABA-compatible devices
 	(different file layouts or obfuscation).
@@ -168,7 +177,8 @@ Issues and pull requests are welcome; `make qa` must pass.
 
 ## License
 
-MIT: see [LICENSE](LICENSE).
+MIT: see [LICENSE](LICENSE). The lists in `data/` are GPL-3.0: see
+[data/LICENSE](data/LICENSE).
 
 ---
 
